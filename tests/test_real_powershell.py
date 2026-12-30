@@ -56,6 +56,7 @@ def run(command, folder):
         ("rm-force", "rm -f old.txt", "Test-Path old.txt", "False"),
         ("mkdir-several", "mkdir -p new1 new2/sub", "Test-Path new1, new2/sub", "True\nTrue"),
         ("touch", "touch a.txt b.txt", "Test-Path a.txt, b.txt -PathType Leaf", "True\nTrue"),
+        ("unset", "unset KEY", "-not (Test-Path Env:KEY)", "True"),
         ("activate-venv", "source venv/bin/activate", "", "activated"),
     ],
 )
@@ -70,7 +71,9 @@ def test_suggestion_works_where_the_original_fails(tmp_path, rule_id, command, p
     assert run(command, tmp_path).returncode != 0
 
     (suggestion,) = suggestions(rule_id, command)
-    result = run(f"{suggestion}\n{proof}", tmp_path)
+    # Remove-Item Env:KEY fails when KEY is not set in this fresh process.
+    setup = "$env:KEY = 'abc'\n" if rule_id == "unset" else ""
+    result = run(f"{setup}{suggestion}\n{proof}", tmp_path)
     assert result.returncode == 0, result.stderr
     output = "\n".join(line.strip() for line in result.stdout.splitlines() if line.strip())
     assert output.endswith(expected)
