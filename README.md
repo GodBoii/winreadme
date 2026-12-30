@@ -82,6 +82,7 @@ jobs:
 | `activate-venv` | `source venv/bin/activate` | `venv\Scripts\Activate.ps1` |
 | `and-operator` | `npm install && npm start` | One command per line |
 | `chmod-execute` | `chmod +x run.sh` | Not needed |
+| `cp-several` | `cp a.txt b.txt backup` | `Copy-Item a.txt, b.txt backup` |
 | `dev-null` | `npm test 2>/dev/null` | `npm test 2>$null` |
 | `export` | `export KEY=abc` | `$env:KEY = "abc"` |
 | `inline-variable` | `PORT=3000 npm start` | `$env:PORT = "3000"`, then `npm start` |

@@ -55,6 +55,8 @@ def run(command, folder):
         ("rm-force", "rm -rf old1 old2", "Test-Path old1, old2", "False\nFalse"),
         ("rm-force", "rm -f old.txt", "Test-Path old.txt", "False"),
         ("mkdir-several", "mkdir -p new1 new2/sub", "Test-Path new1, new2/sub", "True\nTrue"),
+        ("cp-several", "cp a.txt b.txt backup", "Test-Path backup/a.txt, backup/b.txt", "True\nTrue"),
+        ("cp-several", "cp -r one two backup", "Test-Path backup/one, backup/two", "True\nTrue"),
         ("touch", "touch a.txt b.txt", "Test-Path a.txt, b.txt -PathType Leaf", "True\nTrue"),
         ("activate-venv", "source venv/bin/activate", "", "activated"),
     ],
@@ -63,6 +65,11 @@ def test_suggestion_works_where_the_original_fails(tmp_path, rule_id, command, p
     (tmp_path / "old1").mkdir()
     (tmp_path / "old2").mkdir()
     (tmp_path / "old.txt").touch()
+    (tmp_path / "a.txt").write_text("a")
+    (tmp_path / "b.txt").write_text("b")
+    (tmp_path / "backup").mkdir()
+    (tmp_path / "one").mkdir()
+    (tmp_path / "two").mkdir()
     scripts = tmp_path / "venv" / "Scripts"
     scripts.mkdir(parents=True)
     (scripts / "Activate.ps1").write_text("'activated'\n")
@@ -81,6 +88,11 @@ def test_original_fails(tmp_path, command):
     assert run(command, tmp_path).returncode != 0
 
 
-@pytest.mark.parametrize("command", ["mkdir -p one/two", "mkdir folder; rm -r folder"])
+@pytest.mark.parametrize(
+    "command",
+    ["mkdir -p one/two", "mkdir folder; rm -r folder", "cp a.txt b.txt", "cp -r one two"],
+)
 def test_commands_we_leave_alone_do_work(tmp_path, command):
+    (tmp_path / "a.txt").write_text("a")
+    (tmp_path / "one").mkdir()
     assert run(command, tmp_path).returncode == 0
