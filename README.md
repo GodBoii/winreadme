@@ -31,7 +31,7 @@ python -m pip install https://github.com/roggzy/winreadme/archive/refs/heads/mai
 
 ## Use
 
-Check one file, or every Markdown file in a folder:
+Check one file, or every Markdown and MDX file in a folder:
 
 ```shell
 winreadme README.md
@@ -103,20 +103,23 @@ problems are the same.
 - **Linux and macOS package managers**, such as `apt` and `brew`.
 - **Code that isn't a shell example**, and ordinary sentences.
 
-To hide a report, put a comment right before the code block. Readers won't see it:
+To hide a report, put a comment right before the code block. Readers won't see it.
+Markdown files use `<!-- -->`. MDX files use `{/* */}`:
 
 ```markdown
 <!-- winreadme: ignore -->
 <!-- winreadme: ignore export, touch -->
+{/* winreadme: ignore */}
+{/* winreadme: ignore export, touch */}
 ```
 
-The first one ignores every rule for that block. The second ignores only the rules
-you name.
+The comments without rule names ignore every rule for that block. The others
+ignore only the rules you name.
 
 ## Limits
 
-- It reads fenced code blocks (the ones between ` ``` ` marks) in Markdown files. It
-  doesn't read other formats yet.
+- It reads fenced code blocks (the ones between ` ``` ` marks) in Markdown and MDX
+  files. It doesn't read other formats yet.
 - It knows ten common problems, not all of them. A clean report doesn't promise that
   every command works on Windows.
 - Suggestions are a starting point. Try them before you publish them.

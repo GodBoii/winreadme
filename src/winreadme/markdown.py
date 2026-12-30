@@ -6,7 +6,11 @@ from typing import List, Optional, Tuple
 
 _FENCE = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})\s*(.*)$")
 _HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-_IGNORE = re.compile(r"<!--\s*winreadme:\s*ignore\b([\w\s,-]*?)\s*-->", re.IGNORECASE)
+_IGNORE = re.compile(
+    r"(?:<!--\s*winreadme:\s*ignore\b([\w\s,-]*?)\s*-->"
+    r"|\{\s*/\*\s*winreadme:\s*ignore\b([\w\s,-]*?)\s*\*/\s*\})",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -58,7 +62,8 @@ def parse_blocks(text: str) -> List[Block]:
             if prose:
                 directive = _IGNORE.search(prose[-1])
                 if directive:
-                    ignored = frozenset(re.findall(r"[\w-]+", directive.group(1)))
+                    names = directive.group(1) if directive.group(1) is not None else directive.group(2)
+                    ignored = frozenset(re.findall(r"[\w-]+", names or ""))
                     prose.pop()
             fence = opening.group(1)
             block = Block(

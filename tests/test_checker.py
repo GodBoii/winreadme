@@ -80,6 +80,9 @@ def test_ignore_comment():
     assert count(f"<!-- winreadme: ignore -->\n{EXPORT}") == 0
     assert count(f"<!-- winreadme: ignore export -->\n{EXPORT}") == 0
     assert count(f"<!-- winreadme: ignore touch, sudo -->\n{EXPORT}") == 1
+    assert count(f"{{/* winreadme: ignore */}}\n{EXPORT}") == 0
+    assert count(f"{{/* winreadme: ignore export */}}\n{EXPORT}") == 0
+    assert count(f"{{/* winreadme: ignore touch, sudo */}}\n{EXPORT}") == 1
 
 
 def test_ignore_comment_covers_one_block():
