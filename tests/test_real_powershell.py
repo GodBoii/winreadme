@@ -76,7 +76,7 @@ def test_suggestion_works_where_the_original_fails(tmp_path, rule_id, command, p
     assert output.endswith(expected)
 
 
-@pytest.mark.parametrize("command", ["chmod +x run.sh", "echo one \\\n  --two"])
+@pytest.mark.parametrize("command", ["chmod +x run.sh", "echo one \\\n  --two", "./install.sh"])
 def test_original_fails(tmp_path, command):
     assert run(command, tmp_path).returncode != 0
 

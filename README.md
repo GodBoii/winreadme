@@ -88,6 +88,7 @@ jobs:
 | `line-continuation` | A line ending in `\` | One long line |
 | `mkdir-several` | `mkdir -p logs data` | `mkdir logs, data` |
 | `rm-force` | `rm -rf dist` | `Remove-Item -Recurse -Force dist` |
+| `shell-script` | `./install.sh` | Use Git Bash or WSL |
 | `sudo` | `sudo npm install -g app` | PowerShell opened as administrator |
 | `touch` | `touch .env` | `New-Item -ItemType File .env` |
 
