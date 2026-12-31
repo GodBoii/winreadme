@@ -17,6 +17,8 @@ class Match:
     suggestion: str = ""
     # Advice for the reader, when commands alone don't say enough
     note: str = ""
+    # True when Windows doesn't need this step at all, so it can be left out
+    skip: bool = False
 
 
 @dataclass(frozen=True)
