@@ -19,6 +19,7 @@ def test_checks_shell_blocks(language):
 @pytest.mark.parametrize("language", ["python", "dockerfile", "yaml", "powershell"])
 def test_skips_other_languages(language):
     assert findings("export KEY=abc", language) == []
+    assert findings("$ hatch env create && hatch run test", language) == []
 
 
 @pytest.mark.parametrize("language", ["fish", "ksh"])
@@ -40,9 +41,35 @@ def test_setting_a_variable_in_fish_is_not_reported():
     assert findings("set -x KEY abc\nset -gx PATH ~/bin $PATH", "fish") == []
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "bun install && bun dev",
+        "dotnet build && dotnet test",
+        "echo one && echo two",
+        "hatch env create && hatch run test",
+        "kubectl apply -f app.yaml && kubectl get pods",
+        "terraform init && terraform plan",
+        "$ hatch env create && hatch run test",
+    ],
+)
+def test_checks_unlabelled_shell_commands(command):
+    assert [f.rule_id for f in findings(command, "")] == ["and-operator"]
+
+
+def test_dollar_prompt_marks_an_unknown_command_and_skips_output():
+    text = "Ready\n  $ mytool build && mytool test\noutput && more output"
+    (result,) = findings(text, "")
+    assert result.rule_id == "and-operator"
+    assert result.found == "mytool build && mytool test"
+
+
 def test_skips_unlabelled_block_that_is_not_shell():
     assert count("```\nif (a && b) { run(); }\n```\n") == 0
     assert count("```\nname = 1 && 2\n```\n") == 0
+    assert findings("12:34:56 INFO started\ntotal 4\nstatus && details", "") == []
+    assert findings("Prices in $ per item && per box", "") == []
+    assert findings("$ready && $enabled", "") == []
 
 
 def test_skips_ordinary_sentences():
