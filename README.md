@@ -92,7 +92,7 @@ shell-script        Windows can't run a .sh script by itself
 sudo                "sudo" is missing or turned off on most Windows PCs
 tilde-path          Programs on Windows get "~/" as it is, and most can't read it
 touch               PowerShell has no "touch" command
-trailing-ampersand  "&" at the end of a command doesn't work in Windows PowerShell 5.1
+trailing-ampersand  "&" to run a command in the background doesn't work in Windows PowerShell 5.1
 unset               PowerShell has no "unset" command
 wildcard            PowerShell passes "*" on to a program instead of a list of files
 ```
