@@ -76,3 +76,41 @@ def escape_json(text: str) -> str:
 def as_list(items: List[str]) -> str:
     """PowerShell separates several items with commas."""
     return ", ".join(items)
+
+
+# A comma inside braces is Bash brace expansion. "${NAME}" is a variable.
+_BRACE = re.compile(r"(?<!\$)\{([^{}]+,[^{}]+)\}")
+_RANGE = re.compile(r"(?<!\$)\{(?:-?\d+\.\.-?\d+|[a-zA-Z]\.\.[a-zA-Z])(?:\.\.-?\d+)?\}")
+BRACE_NOTE = "Write out each path separately, with commas between the paths."
+
+
+def expand_paths(paths: List[str]) -> Optional[List[str]]:
+    """Expand simple Bash brace lists in order, or give advice for the whole command."""
+    expanded = []
+    for path in paths:
+        if len(path) >= 2 and path[0] in "'\"" and path[-1] == path[0]:
+            expanded.append(path)
+            continue
+        # Don't guess which commas are literal in partially quoted or escaped paths.
+        if _BRACE.search(path) and any(char in path for char in ("'", '"', "\\")):
+            return None
+        pending = [path]
+        while pending:
+            word = pending.pop()
+            if _RANGE.search(word):
+                return None
+            match = _BRACE.search(word)
+            if not match:
+                expanded.append(word)
+                continue
+            prefix, suffix = word[: match.start()], word[match.end() :]
+            parts = match.group(1).split(",")
+            # Repeated lists multiply. Avoid suggesting a huge or partial command.
+            if len(expanded) + len(pending) + len(parts) > 256:
+                return None
+            for part in reversed(parts):
+                target = prefix + part + suffix
+                if not target or target.startswith("-"):
+                    return None
+                pending.append(target)
+    return expanded
