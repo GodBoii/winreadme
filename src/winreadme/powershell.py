@@ -58,6 +58,15 @@ def escape_json(text: str) -> str:
         # Leave it alone inside double quotes, or when somebody escaped it already.
         if before.count('"') % 2 or re.search(r"""[\[{]\s*\\\"""", json):
             return json
+        # With no space outside the quotes, PowerShell splits the text at those inside them.
+        # JSON ignores one behind the bracket. In a regex such as [^" ] it would change the meaning.
+        parts = json.split('"')
+        if (
+            re.search(r"\s", "".join(parts[1::2]))
+            and not re.search(r"\s", "".join(parts[::2]))
+            and json[2] != "^"
+        ):
+            json = f"{json[:2]} {json[2:]}"
         # A backslash in front of a quote has to be doubled as well.
         return re.sub(r'(\\*)"', lambda quote: quote.group(1) * 2 + '\\"', json)
 
