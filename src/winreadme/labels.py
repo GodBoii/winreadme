@@ -3,7 +3,8 @@
 import re
 
 _UNIX = re.compile(
-    r"\b(?:mac ?os(?: ?x)?|mac|os ?x|linux|unix|posix|ubuntu|debian|fedora|centos|homebrew)\b",
+    r"\b(?:mac ?os(?: ?x)?|mac(?!(?:\s+|-)address(?:es)?\b)|os ?x|"
+    r"linux|unix|posix|ubuntu|debian|fedora|centos|homebrew)\b",
     re.IGNORECASE,
 )
 _WINDOWS = re.compile(r"\b(?:windows|powershell|cmd\.exe|win(?:10|11|32|64))\b", re.IGNORECASE)
