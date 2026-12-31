@@ -83,11 +83,33 @@ def _complete(rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]) -> st
     with the second one still broken.
     """
     suggestion = match.suggestion
-    if rule.whole_command:
+    if rule.whole_command and suggestion:
+        lines = suggestion.splitlines()
         for other_rule, other in matches:
-            if not other_rule.whole_command:
-                suggestion = suggestion.replace(other.found, other.suggestion)
-        suggestion = "\n".join(line for line in suggestion.splitlines() if line.strip())
+            if other_rule.whole_command:
+                continue
+            # Only replace a whole segment: the same text inside quotes is
+            # the reader's data, not a command to rewrite.
+            replaced = []
+            for line in lines:
+                guard = f"if (-not $?) {{ {other.found} }}"
+                if line == other.found:
+                    replaced.extend(other.suggestion.splitlines() or [""])
+                elif line == guard:
+                    if "\n" in other.suggestion:
+                        return ""
+                    if other.suggestion:
+                        replaced.append(f"if (-not $?) {{ {other.suggestion} }}")
+                else:
+                    replaced.append(line)
+            lines = replaced
+        lines = [line for line in lines if line.strip()]
+        # A fallback guard needs the command before it. If that command has
+        # no Windows equivalent and was dropped, there is nothing safe to
+        # suggest for the whole command.
+        if lines and lines[0].startswith("if (-not $?)"):
+            return ""
+        suggestion = "\n".join(lines)
     return suggestion
 
 

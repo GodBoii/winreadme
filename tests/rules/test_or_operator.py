@@ -47,3 +47,31 @@ def test_includes_fixes_from_other_rules():
     assert suggestions("or-operator", "npm test || touch failed.txt") == [
         "npm test\nif (-not $?) { New-Item -ItemType File failed.txt }"
     ]
+
+
+def test_no_suggestion_when_first_command_has_no_windows_equivalent():
+    # chmod is skipped on Windows, so the fallback has nothing to guard.
+    assert suggestions("or-operator", "chmod +x run.sh || echo not-available") == [""]
+
+
+def test_drops_fallback_with_no_windows_equivalent():
+    assert suggestions("or-operator", "npm test || chmod +x fix.sh") == ["npm test"]
+
+
+def test_does_not_rewrite_quoted_text():
+    assert suggestions("or-operator", 'echo "touch a.txt" || touch a.txt') == [
+        'echo "touch a.txt"\nif (-not $?) { New-Item -ItemType File a.txt }'
+    ]
+
+
+def test_no_suggestion_for_grouped_fallback():
+    command = "npm test || (echo failed && exit 1)"
+    assert suggestions("or-operator", command) == [""]
+    found = [f for f in findings(command) if f.rule_id == "or-operator"]
+    assert "||" in found[0].note
+
+
+def test_quoted_operators_in_fallback_still_translate():
+    assert suggestions("or-operator", 'npm test || echo "x && y"') == [
+        'npm test\nif (-not $?) { echo "x && y" }'
+    ]
