@@ -57,6 +57,7 @@ def run(command, folder):
         ("export", 'export URL="$KEY:80"', "$env:URL", ":80"),
         ("set-variable", "KEY=abc", "$env:KEY", "abc"),
         ("inline-variable", "KEY=abc cmd /c echo hello", "$env:KEY", "hello\nabc"),
+        ("inline-variable", "STAMP=ready echo hello 2>/dev/null", "$env:STAMP", "hello\nready"),
         ("and-operator", "echo one && echo two", "", "one\ntwo"),
         ("rm-force", "rm -rf old1 old2", "Test-Path old1, old2", "False\nFalse"),
         ("rm-force", "rm -rf {old1,old2}", "Test-Path old1, old2", "False\nFalse"),
