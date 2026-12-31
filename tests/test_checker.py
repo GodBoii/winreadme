@@ -77,10 +77,28 @@ def test_skips_ordinary_sentences():
 
 
 @pytest.mark.parametrize(
-    "label", ["## macOS", "## Linux / Mac", "On macOS and Linux:", "**Ubuntu**", "## Windows (WSL)"]
+    "label",
+    [
+        "## Mac",
+        "On a Mac:",
+        "## macOS",
+        "## Linux / Mac",
+        "On macOS and Linux:",
+        "Set the MAC address on Linux:",
+        "**Ubuntu**",
+        "## Windows (WSL)",
+    ],
 )
 def test_skips_unix_sections(label):
     assert count(f"{label}\n\n{EXPORT}") == 0
+
+
+@pytest.mark.parametrize(
+    "label", ["## Set the MAC address", "Check MAC addresses:", "## MAC-address"]
+)
+def test_mac_address_is_not_a_mac_only_label(label):
+    text = f"{label}\n\n```bash\ntouch a.txt\n```\n"
+    assert [f.rule_id for f in check_text(text)] == ["touch"]
 
 
 @pytest.mark.parametrize(
@@ -161,6 +179,7 @@ git config core.symlinks true
 def test_comments_inside_a_block():
     assert findings("export KEY=abc  # on Windows: set KEY=abc") == []
     assert findings("export KEY=abc  # Linux only") == []
+    assert len(findings("touch a.txt  # set the MAC address")) == 1
     assert findings("# macOS\nexport KEY=abc") == []
     assert len(findings("# macOS\nls\n\nexport KEY=abc")) == 1
 
