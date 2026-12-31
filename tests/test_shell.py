@@ -27,6 +27,19 @@ def test_prompts_mark_the_commands():
     assert commands("$ npm start\nexport is running\n(venv) $ ls") == ["npm start", "ls"]
 
 
+def test_user_host_prompts_mark_commands_and_ignore_output():
+    assert commands(
+        "user@host:~$ touch a.txt\nexport is running\n"
+        "(venv) dev@work.example:~/project$ ls\noutput"
+    ) == ["touch a.txt", "ls"]
+
+
+def test_ssh_clone_url_is_not_a_prompt():
+    assert commands("git clone git@github.com:owner/repo.git\ntouch a.txt") == [
+        "git clone git@github.com:owner/repo.git", "touch a.txt"
+    ]
+
+
 def test_joins_continued_lines():
     assert commands("docker run \\\n  app\nls") == ["docker run app", "ls"]
 
