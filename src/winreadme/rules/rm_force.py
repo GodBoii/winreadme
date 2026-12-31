@@ -11,11 +11,12 @@ def check(command):
         if words[0] != "rm":
             continue
         flags = {letter for w in words[1:] if w.startswith("-") and w[1:2] != "-" for letter in w[1:]}
+        long_flags = {w[2:] for w in words[1:] if w.startswith("--")}
         targets = [word for word in words[1:] if not word.startswith("-")]
         # Plain "rm" and "rm -r" already work in PowerShell.
-        if "f" not in flags or not targets:
+        if ("f" not in flags and "force" not in long_flags) or not targets:
             continue
-        recurse = "-Recurse " if flags & {"r", "R"} else ""
+        recurse = "-Recurse " if flags & {"r", "R"} or "recursive" in long_flags else ""
         yield Match(segment, f"Remove-Item {recurse}-Force {as_list(targets)}")
 
 
