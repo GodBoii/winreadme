@@ -10,8 +10,19 @@ from helpers import findings, suggestions
             r"""curl.exe -d '{\"name\":\"Ada\"}' http://localhost:3000""",
         ),
         ("""node send.js '["a", "b"]'""", r"""node send.js '[\"a\", \"b\"]'"""),
-        (r"""node a.js '{"a":"say \"hi\""}'""", r"""node a.js '{\"a\":\"say \\\"hi\\\"\"}'"""),
+        (r"""node a.js '{"a":"say \"hi\""}'""", r"""node a.js '{ \"a\":\"say \\\"hi\\\"\"}'"""),
         ("""node a.js --data='{"a":1}'""", r"""node a.js --data='{\"a\":1}'"""),
+        # A space between the quotes needs one outside of them.
+        (
+            """node a.js '{"name":"Ada Lovelace"}'""",
+            r"""node a.js '{ \"name\":\"Ada Lovelace\"}'""",
+        ),
+        ("""node a.js '["a b"]'""", r"""node a.js '[ \"a b\"]'"""),
+        (
+            """node a.js '{"name": "Ada Lovelace"}'""",
+            r"""node a.js '{\"name\": \"Ada Lovelace\"}'""",
+        ),
+        ("""rg '[^" ]' a.txt""", r"""rg '[^\" ]' a.txt"""),
     ],
 )
 def test_flags(command, expected):
@@ -35,6 +46,6 @@ def test_leaves_alone(command):
 
 
 def test_the_curl_suggestion_works_too():
-    (report,) = findings("""curl -d '{"a":1}' http://localhost:3000""")
+    (report,) = findings("""curl -d '{"a":"b c"}' http://localhost:3000""")
     assert report.rule_id == "curl"
-    assert report.suggestion == r"""curl.exe -d '{\"a\":1}' http://localhost:3000"""
+    assert report.suggestion == r"""curl.exe -d '{ \"a\":\"b c\"}' http://localhost:3000"""

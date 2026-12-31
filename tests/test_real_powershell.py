@@ -5,9 +5,11 @@ work. These tests are skipped on macOS and Linux.
 """
 
 import codecs
+import json
 import os
 import shutil
 import subprocess
+import sys
 
 import pytest
 from helpers import suggestions
@@ -94,6 +96,31 @@ def test_echo_suggestions_write_utf8_with_a_single_bom(tmp_path):
     result = run(f"{write}\n{append}", tmp_path)
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "menu.txt").read_bytes() == codecs.BOM_UTF8 + "café\r\n茶\r\n".encode("utf-8")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"name":"Ada"}',
+        '{"name":"Ada Lovelace"}',
+        '{"name": "Ada Lovelace"}',
+        '["a b"]',
+        r'{"a":"say \"hi\""}',
+        r'{"a":"say \"hi you\""}',
+    ],
+)
+def test_json_suggestions_arrive_in_one_piece(tmp_path, text):
+    (tmp_path / "show.py").write_text("import sys\nprint(*sys.argv[1:], sep='\\n')\n")
+
+    def arrives(command):
+        result = run(command.replace("python", f"& '{sys.executable}'", 1), tmp_path)
+        assert result.returncode == 0, result.stderr
+        return result.stdout.strip()
+
+    command = f"python show.py '{text}'"
+    assert arrives(command) != text
+    (suggestion,) = suggestions("json-quotes", command)
+    assert json.loads(arrives(suggestion)) == json.loads(text)
 
 
 @pytest.mark.parametrize("command", ["chmod +x run.sh", "echo one \\\n  --two", "echo hello &"])
