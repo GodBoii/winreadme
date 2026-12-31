@@ -1,5 +1,7 @@
 """Read a file with Get-Content instead of `<`."""
 
+import re
+
 from ..shell import _scan
 from . import Match, Rule
 
@@ -15,8 +17,16 @@ def _closes_placeholder(text, start, plain):
     for i in range(start + 1, len(text)):
         if i not in plain or text[i] != ">":
             continue
-        return i > 0 and not text[i - 1].isspace()
+        return not text[i - 1].isspace() and not _redirects_output(text, start, i)
     return False
+
+
+def _redirects_output(text, start, i):
+    """True for the `>` of `2>errors.log` and `2>&1`, but not of `<option 2>`."""
+    if not re.search(r"\s\d+$", text[:i]):
+        return False
+    # Right behind `<`, a word is more often a placeholder than a file.
+    return text[i + 1 : i + 2] == "&" or (text[start + 1].isspace() and bool(text[i + 1 :].strip()))
 
 
 def _filename(text, start):

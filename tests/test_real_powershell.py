@@ -65,6 +65,8 @@ def run(command, folder):
         ("realpath", "realpath old.txt", "", "old.txt"),
         ("realpath", "readlink -f old.txt", "", "old.txt"),
         ("input-redirect", "findstr hello < names.txt", "", "hello"),
+        ("input-redirect", "findstr hello < names.txt 2>errors.log", "", "hello"),
+        ("input-redirect", "findstr hello < names.txt 2>&1", "", "hello"),
         ("activate-venv", 'source "my env/bin/activate"', "", "activated"),
         ("activate-venv", "source venv/bin/activate", "", "activated"),
     ],
