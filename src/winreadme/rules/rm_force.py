@@ -1,6 +1,6 @@
 """rm -rf folder"""
 
-from ..powershell import as_list
+from ..powershell import BRACE_NOTE, as_list, expand_paths
 from ..shell import split_words
 from . import Match, Rule
 
@@ -16,8 +16,12 @@ def check(command):
         # Plain "rm" and "rm -r" already work in PowerShell.
         if ("f" not in flags and "force" not in long_flags) or not targets:
             continue
+        expanded = expand_paths(targets)
+        if expanded is None:
+            yield Match(segment, note=BRACE_NOTE)
+            continue
         recurse = "-Recurse " if flags & {"r", "R"} or "recursive" in long_flags else ""
-        yield Match(segment, f"Remove-Item {recurse}-Force {as_list(targets)}")
+        yield Match(segment, f"Remove-Item {recurse}-Force {as_list(expanded)}")
 
 
 RULE = Rule("rm-force", 'PowerShell\'s "rm" doesn\'t understand "-rf" or "-f"', check)

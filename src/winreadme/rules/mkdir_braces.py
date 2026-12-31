@@ -1,27 +1,8 @@
 """mkdir -p src/{api,web}"""
 
-import re
-
-from ..powershell import as_list
+from ..powershell import BRACE_NOTE, as_list, expand_paths
 from ..shell import split_words
 from . import Match, Rule
-
-# A comma inside braces is bash brace expansion. "${NAME}" is a variable.
-_BRACE = re.compile(r"(?<!\$)\{([^{}]+,[^{}]+)\}")
-
-
-def _expand(word):
-    """Expand one unquoted brace list, or return None when the word is quoted."""
-    if word[:1] in "'\"":
-        return [word]
-    match = _BRACE.search(word)
-    if not match:
-        return [word]
-    prefix, suffix = word[: match.start()], word[match.end() :]
-    expanded = []
-    for part in match.group(1).split(","):
-        expanded.extend(_expand(prefix + part + suffix))
-    return expanded
 
 
 def check(command):
@@ -34,14 +15,10 @@ def check(command):
         # Other flags, such as -m, take a value.
         if not folders or any(flag not in ("-p", "--parents") for flag in flags):
             continue
-        expanded = []
-        changed = False
-        for folder in folders:
-            parts = _expand(folder)
-            if parts != [folder]:
-                changed = True
-            expanded.extend(parts)
-        if changed:
+        expanded = expand_paths(folders)
+        if expanded is None:
+            yield Match(segment, note=BRACE_NOTE)
+        elif expanded != folders:
             yield Match(segment, f"mkdir {as_list(expanded)}")
 
 
