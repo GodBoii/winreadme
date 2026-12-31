@@ -124,6 +124,18 @@ def test_deduplicates_documents_and_preserves_order(tmp_path, capsys, monkeypatc
     assert "Found 2 problems in 2 files." in output
 
 
+def test_checks_github_but_skips_other_hidden_folders(tmp_path, capsys):
+    text = "```bash\ntouch a\n```\n"
+    path = write(tmp_path, ".github/CONTRIBUTING.md", text)
+    for folder in (".git", ".venv", ".github-backup", ".github/.cache"):
+        write(tmp_path, f"{folder}/README.md", text)
+
+    assert main([str(tmp_path)]) == 1
+    output = capsys.readouterr().out
+    assert f"{path}:2  " in output
+    assert "Found 1 problem in 1 file." in output
+
+
 def test_exclude_skips_files_and_folders(tmp_path, capsys, monkeypatch):
     monkeypatch.chdir(tmp_path)
     write(tmp_path, "README.md", "```bash\nnpm start\n```\n")
