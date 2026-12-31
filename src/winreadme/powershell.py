@@ -7,6 +7,8 @@ _ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)=(.*)$", re.DOTALL)
 _VARIABLE = re.compile(r"\$(?:\{(\w+)\}|([A-Za-z_]\w*))")
 # PowerShell has these under the same name, so they can stay as they are.
 _SHARED_VARIABLES = {"HOME", "PWD"}
+# In bash, pairs of backslashes come first. Only an odd one escapes the dollar.
+_ESCAPES_AND_VARIABLES = re.compile(r"\\[\\$]|" + _VARIABLE.pattern)
 
 
 def read_assignment(word: str) -> Optional[Tuple[str, str]]:
@@ -32,12 +34,17 @@ def _quote(name: str, value: str) -> str:
         value = value.replace(":", ";")  # Windows separates folders with ";"
 
     def convert(match: "re.Match[str]") -> str:
+        if match.group() == r"\$":
+            return "`$"  # PowerShell escapes a dollar sign with a backtick.
+        if match.group() == r"\\":
+            return "\\"
         variable = match.group(1) or match.group(2)
         if variable in _SHARED_VARIABLES:
             return f"${{{variable}}}" if value[match.end() :][:1] == ":" else f"${variable}"
         return f"${{env:{variable}}}"
 
-    converted = _VARIABLE.sub(convert, value)
+    pattern = _ESCAPES_AND_VARIABLES if r"\$" in value else _VARIABLE
+    converted = pattern.sub(convert, value)
     # Too shell-specific to translate safely, so show the shape instead.
     if any(mark in value for mark in ('"', "`", "$(", ":-")):
         return '"value"'
