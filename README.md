@@ -87,6 +87,7 @@ pwd-volume          PowerShell needs quotes and braces around the current folder
 realpath            PowerShell has no "realpath" or "readlink" command
 rm-force            PowerShell's "rm" doesn't understand "-rf" or "-f"
 set-variable        PowerShell reads "NAME=value" as the name of a command
+shell-script        Windows can't run a .sh script by itself
 sudo                "sudo" is missing or turned off on most Windows PCs
 tilde-path          Programs on Windows get "~/" as it is, and most can't read it
 touch               PowerShell has no "touch" command
@@ -167,6 +168,7 @@ that changed.
 | `realpath` | `realpath notes.txt` | `(Resolve-Path notes.txt).Path` |
 | `rm-force` | `rm -rf dist` | `Remove-Item -Recurse -Force dist` |
 | `set-variable` | `VERSION=1.2.3` | `$env:VERSION = "1.2.3"` |
+| `shell-script` | `./install.sh` | Use Git Bash or WSL |
 | `sudo` | `sudo npm install -g app` | PowerShell opened as administrator |
 | `tilde-path` | `python ~/tools/setup.py` | `python $HOME/tools/setup.py` |
 | `touch` | `touch .env` | `New-Item -ItemType File .env` |
