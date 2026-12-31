@@ -4,6 +4,7 @@ Each case is a harmless command. The original must fail and our suggestion must
 work. These tests are skipped on macOS and Linux.
 """
 
+import codecs
 import os
 import shutil
 import subprocess
@@ -85,6 +86,14 @@ def test_suggestion_works_where_the_original_fails(tmp_path, rule_id, command, p
     assert result.returncode == 0, result.stderr
     output = "\n".join(line.strip() for line in result.stdout.splitlines() if line.strip())
     assert output.endswith(expected)
+
+
+def test_echo_suggestions_write_utf8_with_a_single_bom(tmp_path):
+    (write,) = suggestions("echo-to-file", 'echo "café" > menu.txt')
+    (append,) = suggestions("echo-to-file", "echo '茶' >> menu.txt")
+    result = run(f"{write}\n{append}", tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "menu.txt").read_bytes() == codecs.BOM_UTF8 + "café\r\n茶\r\n".encode("utf-8")
 
 
 @pytest.mark.parametrize("command", ["chmod +x run.sh", "echo one \\\n  --two", "echo hello &"])
