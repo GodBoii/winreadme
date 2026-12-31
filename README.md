@@ -92,6 +92,7 @@ sudo                "sudo" is missing or turned off on most Windows PCs
 tilde-path          Programs on Windows get "~/" as it is, and most can't read it
 touch               PowerShell has no "touch" command
 trailing-ampersand  "&" at the end of a command doesn't work in Windows PowerShell 5.1
+unset               PowerShell has no "unset" command
 wildcard            PowerShell passes "*" on to a program instead of a list of files
 ```
 
@@ -173,6 +174,7 @@ that changed.
 | `tilde-path` | `python ~/tools/setup.py` | `python $HOME/tools/setup.py` |
 | `touch` | `touch .env` | `New-Item -ItemType File .env` |
 | `trailing-ampersand` | `npm start &` | Open a second window |
+| `unset` | `unset API_KEY` | `Remove-Item Env:API_KEY` |
 | `wildcard` | `python check.py *.txt` | `python check.py (Get-ChildItem *.txt -Name)` |
 
 The target is Windows PowerShell 5.1, because it comes with Windows. The newer
