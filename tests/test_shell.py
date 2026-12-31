@@ -27,6 +27,21 @@ def test_prompts_mark_the_commands():
     assert commands("$ npm start\nexport is running\n(venv) $ ls") == ["npm start", "ls"]
 
 
+def test_arrow_prompts_mark_commands_and_ignore_output():
+    for prompt in ("❯", "➜"):
+        assert commands(
+            f"{prompt} npm ci && npm start\ntouch output.txt\n{prompt} touch a.txt"
+        ) == ["npm ci && npm start", "touch a.txt"]
+
+
+def test_arrow_prompts_with_a_virtualenv_or_host():
+    assert commands("(venv) ❯ ls\nuser@host:~➜ ls") == ["ls", "ls"]
+
+
+def test_arrows_in_arguments_or_without_a_space_are_not_prompts():
+    assert commands("echo '❯ ➜'\n➜file") == ["echo '❯ ➜'", "➜file"]
+
+
 def test_user_host_prompts_mark_commands_and_ignore_output():
     assert commands(
         "user@host:~$ touch a.txt\nexport is running\n"
