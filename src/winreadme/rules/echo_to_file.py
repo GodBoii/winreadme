@@ -36,8 +36,15 @@ def check(command):
         text = _text(words[1:])
         if text is None:
             yield Match(segment, note=f"Write the file with {cmdlet} {target[0]} instead")
-        else:
-            yield Match(segment, f"{cmdlet} {target[0]} {text}")
+            continue
+        suggestion = f"{cmdlet} {target[0]} {text}"
+        note = ""
+        if not text.isascii():
+            suggestion += " -Encoding utf8"
+            note = "Windows PowerShell 5.1 adds a byte order mark (BOM) to new UTF-8 files. Some programs can't read it."
+            if cmdlet == "Add-Content":
+                note += " Check that an existing file is UTF-8 before appending."
+        yield Match(segment, suggestion, note=note)
 
 
 RULE = Rule(
