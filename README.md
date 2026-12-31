@@ -207,8 +207,8 @@ ignore only the rules you name.
 
 ## Limits
 
-- It reads fenced code blocks (the ones between ` ``` ` marks) in Markdown and MDX
-  files. It doesn't read other formats yet.
+- It reads fenced code blocks (the ones between triple-backtick marks) and HTML `<pre>`
+  blocks in Markdown and MDX files. It doesn't read other formats yet.
 - It knows some common problems, not all of them. A clean report doesn't promise that
   every command works on Windows.
 - Suggestions are a starting point. Try them before you publish them.
