@@ -1,5 +1,5 @@
 import pytest
-from helpers import suggestions
+from helpers import notes, suggestions
 
 
 @pytest.mark.parametrize(
@@ -21,3 +21,19 @@ def test_flags(command, expected):
 )
 def test_leaves_alone(command):
     assert suggestions("activate-venv", command) == []
+
+
+def test_activation_with_spaces():
+    assert suggestions("activate-venv", 'source "my env/bin/activate"') == [
+        r'& "my env\Scripts\Activate.ps1"'
+    ]
+
+
+@pytest.mark.parametrize("command", [
+    "source $VENV/bin/activate",
+    "source ${VENV}/bin/activate",
+    'source "$HOME/my env/bin/activate"',
+])
+def test_variable_paths_get_advice_instead_of_a_command(command):
+    assert suggestions("activate-venv", command) == [""]
+    assert notes("activate-venv", command)[0]

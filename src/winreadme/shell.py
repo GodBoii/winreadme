@@ -2,14 +2,15 @@
 
 import re
 from dataclasses import dataclass
-from typing import Iterator, List, Tuple
+from typing import Dict, Iterator, List, Tuple
 
 from .labels import is_unix_only
 from .markdown import Block
 
-_PROMPT = re.compile(r"^\s*(?:\([\w.-]+\)\s*)?[$%]\s+")
+_PROMPT = re.compile(r"^\s*(?:\([\w.-]+\)\s*)?(?:[\w.-]+@[\w.-]+:[^\s$%]+)?[$%]\s+")
 _HEREDOC = re.compile(r"(?<!<)<<-?\s*(['\"]?)(\w+)\1")
 _OPERATOR = re.compile(r"&&|\|\||;|\|")
+_SEPARATOR = re.compile(_OPERATOR.pattern + r"|\n")
 
 
 def _scan(text: str) -> Iterator[Tuple[int, bool]]:
@@ -86,6 +87,22 @@ def split_operators(text: str) -> Tuple[List[str], List[str]]:
             start = match.end()
     segments.append(text[start:].strip())
     return segments, operators
+
+
+def replace_commands(text: str, fixes: Dict[str, str]) -> str:
+    """Replace whole commands, and leave longer ones that contain the same text."""
+    plain = {i for i, is_plain in _scan(text) if is_plain}
+    ends = [m.span() for m in _SEPARATOR.finditer(text) if m.start() in plain]
+    result = ""
+    start = 0
+    for end, following in ends + [(len(text), len(text))]:
+        part = text[start:end]
+        command = part.strip()
+        if command in fixes:
+            part = part.replace(command, fixes[command])
+        result += part + text[end:following]
+        start = following
+    return result
 
 
 @dataclass(frozen=True)
