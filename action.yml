@@ -1,6 +1,10 @@
 name: winreadme
 description: Find README commands that break in Windows PowerShell.
 
+branding:
+  icon: terminal
+  color: blue
+
 inputs:
   paths:
     description: Files or folders to check. Defaults to the whole repository.
