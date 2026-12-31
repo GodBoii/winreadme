@@ -83,6 +83,7 @@ line-continuation   PowerShell doesn't continue lines with "\"
 mkdir-braces        PowerShell doesn't expand "{a,b}" in a path
 mkdir-several       PowerShell needs commas between several folders
 open                PowerShell has no "open" or "xdg-open" command
+pwd-volume          PowerShell needs quotes and braces around the current folder here
 realpath            PowerShell has no "realpath" or "readlink" command
 rm-force            PowerShell's "rm" doesn't understand "-rf" or "-f"
 set-variable        PowerShell reads "NAME=value" as the name of a command
