@@ -62,6 +62,7 @@ def check_text(text: str, path: str = "README.md") -> List[Finding]:
                 for match in rule.check(command)
             ]
             for rule, match in matches:
+                suggestion, extra_note = _complete(rule, match, matches)
                 findings.append(
                     Finding(
                         path=path,
@@ -69,14 +70,16 @@ def check_text(text: str, path: str = "README.md") -> List[Finding]:
                         rule_id=rule.id,
                         message=rule.message,
                         found=match.found,
-                        suggestion=_complete(rule, match, matches),
-                        note=match.note,
+                        suggestion=suggestion,
+                        note="; ".join(n for n in [match.note, extra_note] if n),
                     )
                 )
     return findings
 
 
-def _complete(rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]) -> str:
+def _complete(
+    rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]
+) -> Tuple[str, str]:
     """Include the other rules' fixes when a suggestion covers the whole command.
 
     Otherwise "a && source venv/bin/activate" would be split into two lines,
@@ -88,6 +91,15 @@ def _complete(rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]) -> st
         for other_rule, other in matches:
             if other_rule.whole_command:
                 continue
+            # In a "||" chain every step matters: a step with no executable
+            # replacement must not be silently dropped from the suggestion.
+            # (The "&&" rule keeps its older convention of dropping steps
+            # that Windows does not need.)
+            if rule.id == "or-operator" and not other.suggestion:
+                return "", (
+                    "One step has no Windows equivalent, so there is no "
+                    "automatic suggestion"
+                )
             # Only replace a whole segment: the same text inside quotes is
             # the reader's data, not a command to rewrite.
             replaced = []
@@ -97,7 +109,7 @@ def _complete(rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]) -> st
                     replaced.extend(other.suggestion.splitlines() or [""])
                 elif line == guard:
                     if "\n" in other.suggestion:
-                        return ""
+                        return "", ""
                     if other.suggestion:
                         replaced.append(f"if (-not $?) {{ {other.suggestion} }}")
                 else:
@@ -108,9 +120,9 @@ def _complete(rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]) -> st
         # no Windows equivalent and was dropped, there is nothing safe to
         # suggest for the whole command.
         if lines and lines[0].startswith("if (-not $?)"):
-            return ""
+            return "", ""
         suggestion = "\n".join(lines)
-    return suggestion
+    return suggestion, ""
 
 
 def _is_shell(block: Block, commands: List[Command]) -> bool:

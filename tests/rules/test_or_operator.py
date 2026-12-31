@@ -54,8 +54,19 @@ def test_no_suggestion_when_first_command_has_no_windows_equivalent():
     assert suggestions("or-operator", "chmod +x run.sh || echo not-available") == [""]
 
 
-def test_drops_fallback_with_no_windows_equivalent():
-    assert suggestions("or-operator", "npm test || chmod +x fix.sh") == ["npm test"]
+def test_no_suggestion_when_a_step_has_no_windows_equivalent():
+    # A missing suggestion is not permission to silently drop the step,
+    # wherever it sits in the chain.
+    for command in [
+        "npm test || chmod +x fix.sh",
+        "a || chmod +x fix.sh || echo failed",
+        "sudo -u runner npm test || echo failed",
+        "npm test || sudo -u runner npm test",
+        "npm test || sudo -u runner run.sh || echo failed",
+    ]:
+        assert suggestions("or-operator", command) == [""], command
+        found = [f for f in findings(command) if f.rule_id == "or-operator"]
+        assert "no Windows equivalent" in found[0].note, command
 
 
 def test_does_not_rewrite_quoted_text():
