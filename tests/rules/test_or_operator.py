@@ -13,6 +13,8 @@ from helpers import findings, suggestions
         ("cat a | sort || echo failed", ""),
         ("a && b || c", ""),
         ("npm test ||", ""),
+        # Windows has no "true" command to put in the guard.
+        ("npm test || true", ""),
         ("|| echo failed", ""),
     ],
 )

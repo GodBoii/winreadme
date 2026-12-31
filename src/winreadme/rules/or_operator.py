@@ -48,7 +48,15 @@ def check(command):
         and len(segments) == len(command.operators) + 1
         and not any(_has_operator(segment) for segment in segments)
     )
-    if only_or:
+    if only_or and "true" in segments:
+        # Windows has no "true" command, so a guard around it would not run.
+        yield Match(
+            command.text,
+            "",
+            '"true" has no Windows equivalent, so there is no '
+            "automatic suggestion",
+        )
+    elif only_or:
         lines = [segments[0]]
         lines.extend(f"if (-not $?) {{ {part} }}" for part in segments[1:])
         yield Match(
