@@ -123,7 +123,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: roggzy/winreadme@main
+      - uses: roggzy/winreadme@v0.1.0
         with:
           paths: README.md docs
 ```
@@ -136,7 +136,7 @@ to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/roggzy/winreadme
-    rev: main
+    rev: v0.1.0
     hooks:
       - id: winreadme
 ```
