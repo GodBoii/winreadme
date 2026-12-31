@@ -6,6 +6,11 @@ from helpers import suggestions
     "command, expected",
     [
         ("export API_KEY=abc", '$env:API_KEY = "abc"'),
+        ("export GOPATH=~/go", '$env:GOPATH = "$HOME/go"'),
+        ('export A="~/go"', '$env:A = "~/go"'),
+        ("export A='~/go'", "$env:A = '~/go'"),
+        ("export A=~user/go", '$env:A = "~user/go"'),
+        ("export A=tmp/~/go", '$env:A = "tmp/~/go"'),
         ('export API_KEY="a b"', '$env:API_KEY = "a b"'),
         ("export API_KEY='a b'", "$env:API_KEY = 'a b'"),
         ("export A=1 B=2", '$env:A = "1"\n$env:B = "2"'),

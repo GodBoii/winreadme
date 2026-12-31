@@ -25,6 +25,9 @@ def _quote(name: str, value: str) -> str:
         return value  # single quotes mean the same thing in both shells
     if len(value) >= 2 and value[0] == value[-1] == '"':
         value = value[1:-1]
+    elif value == "~" or value.startswith("~/"):
+        # Bash expands an unquoted home directory before storing the value.
+        value = "$HOME" + value[1:]
     if name.endswith("PATH"):
         value = value.replace(":", ";")  # Windows separates folders with ";"
 
