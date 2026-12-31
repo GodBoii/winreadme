@@ -162,6 +162,7 @@ that changed.
 | `mkdir-braces` | `mkdir -p src/{api,web}` | `mkdir src/api, src/web` |
 | `mkdir-several` | `mkdir -p logs data` | `mkdir logs, data` |
 | `open` | `open http://localhost:3000` | `Start-Process http://localhost:3000` |
+| `pwd-volume` | `docker run -v $PWD:/app node` | `docker run -v "${PWD}:/app" node` |
 | `realpath` | `realpath notes.txt` | `(Resolve-Path notes.txt).Path` |
 | `rm-force` | `rm -rf dist` | `Remove-Item -Recurse -Force dist` |
 | `set-variable` | `VERSION=1.2.3` | `$env:VERSION = "1.2.3"` |
