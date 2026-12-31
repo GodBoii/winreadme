@@ -13,7 +13,7 @@ from . import __version__
 from .checker import Finding, check_text
 from .rules import load_rules
 
-MARKDOWN_SUFFIXES = {".md", ".markdown"}
+MARKDOWN_SUFFIXES = {".md", ".markdown", ".mdx"}
 SKIPPED_FOLDERS = {"node_modules", "venv", "env", "vendor", "dist", "build", "site-packages"}
 
 

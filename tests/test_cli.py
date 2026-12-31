@@ -106,6 +106,16 @@ def test_searches_folders_but_not_dependencies(tmp_path, capsys):
     assert "Found 1 problem in 1 file." in capsys.readouterr().out
 
 
+def test_searches_mdx_files_in_a_folder(tmp_path, capsys):
+    write(tmp_path, "docs/guide.mdx", "```bash\ntouch a\n```\n")
+    write(tmp_path, "docs/page.MDX", "```bash\nnpm start\n```\n")
+    write(tmp_path, "notes.txt", "```bash\ntouch c\n```\n")
+    assert main([str(tmp_path)]) == 1
+    output = capsys.readouterr().out
+    assert "guide.mdx:2" in output
+    assert "Found 1 problem in 2 files." in output
+
+
 def test_deduplicates_documents_and_preserves_order(tmp_path, capsys, monkeypatch):
     monkeypatch.chdir(tmp_path)
     first = "docs/first.md"
