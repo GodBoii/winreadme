@@ -9,6 +9,7 @@ from helpers import notes, suggestions
         "npm start&",
         "npm run api & npm run web",
         "npm run a & npm run b &",
+        "make |& tee build.log &",
     ],
 )
 def test_flags(command):
@@ -23,6 +24,7 @@ def test_flags(command):
         "npm test 2>&1",
         "npm test &> out.log",
         "npm test &>> out.log",
+        "make |& tee build.log",
         'echo "npm start &"',
         'echo "a & b"',
         "echo 'npm start &'",

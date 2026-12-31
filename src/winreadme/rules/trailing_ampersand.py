@@ -11,7 +11,7 @@ def _has_background_ampersand(text: str) -> bool:
             continue
         prev = text[i - 1] if i > 0 else ""
         nxt = text[i + 1] if i + 1 < len(text) else ""
-        if prev in ("&", ">", "<") or nxt in ("&", ">"):
+        if prev in ("&", ">", "<", "|") or nxt in ("&", ">"):
             continue
         if not text[:i].strip():
             continue
