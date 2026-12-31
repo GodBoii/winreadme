@@ -37,7 +37,7 @@ def find_documents(path: Path, excludes: Optional[List[str]] = None) -> List[Pat
             name
             for name in subfolders
             if name not in SKIPPED_FOLDERS
-            and not name.startswith(".")
+            and (name == ".github" or not name.startswith("."))
             and not _excluded(Path(folder, name), skipped)
         )
         documents += [
