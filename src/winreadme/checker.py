@@ -16,12 +16,13 @@ SHELL_LANGUAGES = {
 }  # fmt: skip
 WINDOWS_LANGUAGES = {"powershell", "ps", "ps1", "pwsh", "posh", "bat", "batch", "cmd", "dos"}
 
-# A block with no language is only checked when it starts with one of these.
+# These commands help identify shell blocks with no language or prompt.
 COMMON_COMMANDS = {
-    "bundle", "cargo", "cat", "cd", "chmod", "composer", "conda", "cp", "curl", "deno",
-    "docker", "docker-compose", "export", "gem", "gh", "git", "go", "ls", "make", "mkdir",
-    "mv", "node", "npm", "npx", "pip", "pip3", "pipx", "pnpm", "poetry", "python",
-    "python3", "rm", "ruby", "source", "sudo", "touch", "uv", "wget", "yarn",
+    "bun", "bundle", "cargo", "cat", "cd", "chmod", "composer", "conda", "cp", "curl",
+    "deno", "docker", "docker-compose", "dotnet", "echo", "export", "gem", "gh", "git",
+    "go", "hatch", "kubectl", "ls", "make", "mkdir", "mv", "node", "npm", "npx",
+    "pip", "pip3", "pipx", "pnpm", "poetry", "python", "python3", "rm", "ruby",
+    "source", "sudo", "terraform", "touch", "uv", "wget", "yarn",
 }  # fmt: skip
 
 # Nobody expects these to work on Windows, so there is nothing to report.
@@ -106,6 +107,9 @@ def _is_shell(block: Block, commands: List[Command]) -> bool:
         return True
     if block.language or not commands:
         return False
+    # read_commands strips prompts, so look for them in the original lines.
+    if any(text.lstrip().startswith("$ ") for _, text in block.lines):
+        return True
     words = split_words(commands[0].text)
     if not words:
         return False
