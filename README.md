@@ -87,6 +87,7 @@ jobs:
 | `inline-variable` | `PORT=3000 npm start` | `$env:PORT = "3000"`, then `npm start` |
 | `line-continuation` | A line ending in `\` | One long line |
 | `mkdir-several` | `mkdir -p logs data` | `mkdir logs, data` |
+| `or-operator` | `npm test || echo failed` | `npm test`, then `if (-not $?) { echo failed }` |
 | `rm-force` | `rm -rf dist` | `Remove-Item -Recurse -Force dist` |
 | `sudo` | `sudo npm install -g app` | PowerShell opened as administrator |
 | `touch` | `touch .env` | `New-Item -ItemType File .env` |
