@@ -40,3 +40,7 @@ def test_fixes_it_inside_a_longer_command():
 def test_keeps_the_advice_for_the_command_behind_sudo():
     assert suggestions("sudo", "sudo chmod +x run.sh") == [""]
     assert "Skip this step" in notes("sudo", "sudo chmod +x run.sh")[0]
+
+
+def test_no_suggestion_when_the_whole_command_only_gets_advice():
+    assert suggestions("sudo", "sudo mysql app < schema.sql &") == [""]

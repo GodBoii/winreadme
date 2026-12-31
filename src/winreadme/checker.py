@@ -1,17 +1,18 @@
 """Decide which code blocks to check, and run the rules on them."""
 
 from dataclasses import dataclass
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 from .labels import is_unix_only, is_windows_only, mentions_windows
 from .markdown import Block, parse_blocks
 from .powershell import read_assignment
 from .rules import Match, Rule, load_rules
-from .shell import Command, read_commands, split_comment, split_words
+from .shell import Command, read_commands, replace_commands, split_comment, split_words
 
 SHELL_LANGUAGES = {
     "bash", "sh", "shell", "zsh", "fish", "ksh", "console", "terminal",
-    "shell-session", "shellsession", "sh-session", "bash-session",
+    "shell-session", "shellsession", "shell-script", "shellscript",
+    "sh-session", "bash-session",
 }  # fmt: skip
 WINDOWS_LANGUAGES = {"powershell", "ps", "ps1", "pwsh", "posh", "bat", "batch", "cmd", "dos"}
 
@@ -86,14 +87,16 @@ def _complete(rule: Rule, match: Match, matches: List[Tuple[Rule, Match]]) -> Tu
     """
     suggestion, note = match.suggestion, match.note
     if rule.whole_command:
+        fixes: Dict[str, str] = {}
         for other_rule, other in matches:
             if other_rule.whole_command:
                 continue
             if other.suggestion or other.skip:
-                suggestion = suggestion.replace(other.found, other.suggestion)
-            elif other.found in suggestion:
+                fixes.setdefault(other.found, other.suggestion)
+            elif other.found in suggestion and other.found not in fixes:
                 advice = f'Change "{other.found}" too, see {other_rule.id}'
                 note = f"{note}\n{advice}" if note else advice
+        suggestion = replace_commands(suggestion, fixes)
         suggestion = "\n".join(line for line in suggestion.splitlines() if line.strip())
     return suggestion, note
 

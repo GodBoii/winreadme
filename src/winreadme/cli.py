@@ -102,6 +102,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     documents: List[Path] = []
+    seen_documents = set()
     for name in options.paths:
         if name == "-":
             continue
@@ -109,7 +110,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not path.exists():
             print(f"winreadme: can't find {name}", file=sys.stderr)
             return 2
-        documents += find_documents(path, options.exclude)
+        for document in find_documents(path, options.exclude):
+            resolved = document.resolve()
+            if resolved in seen_documents:
+                continue
+            seen_documents.add(resolved)
+            documents.append(document)
     from_command = "-" in options.paths
     if not documents and not from_command:
         print("winreadme: no Markdown files found", file=sys.stderr)

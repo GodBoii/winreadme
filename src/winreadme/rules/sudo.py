@@ -1,6 +1,6 @@
 """sudo command"""
 
-from ..shell import Command, split_words
+from ..shell import Command, replace_commands, split_words
 from . import Match, Rule, load_rules
 
 NOTE = 'Open PowerShell with "Run as administrator" first'
@@ -13,7 +13,10 @@ def _fix(text, line):
         if rule.id == RULE.id or rule.whole_command:
             continue
         for match in rule.check(Command(text=text, line=line)):
-            text = text.replace(match.found, match.suggestion)
+            if match.found == text and not match.suggestion:
+                text = ""  # the advice is for all of it, also when it has a pipe by now
+            else:
+                text = replace_commands(text, {match.found: match.suggestion})
             if match.note:
                 notes.append(match.note)
     return text, "\n".join(notes)

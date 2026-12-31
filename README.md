@@ -58,6 +58,43 @@ Get-Content README.md | winreadme -
 The exit code is `0` when everything is fine, `1` when it found problems, and `2`
 when it couldn't find a file. That lets automated checks pass or fail on it.
 
+List every rule and its short explanation:
+
+```shell
+winreadme --list-rules
+```
+
+```text
+activate-venv       Python virtual environments are activated differently on Windows
+and-operator        "&&" doesn't work in Windows PowerShell 5.1
+backticks           PowerShell doesn't run a command inside backticks
+basename-dirname    PowerShell has no "basename" or "dirname" command
+chmod-execute       Windows has no "chmod" command
+curl                In Windows PowerShell, "curl" is not the real curl command
+dev-null            Windows PowerShell treats /dev/null as a file path
+echo-to-file        Windows PowerShell saves "echo ... >" as UTF-16, which many programs can't read
+export              "export" doesn't work in PowerShell
+git-brace           PowerShell changes an unquoted name such as "stash@{0}"
+inline-code-quotes  PowerShell 5.1 removes the double quotes from python -c and node -e code
+inline-variable     PowerShell can't set a variable in front of a command
+input-redirect      "<" doesn't read a file in Windows PowerShell 5.1
+json-quotes         Windows PowerShell removes the double quotes from JSON before the program gets it
+line-continuation   PowerShell doesn't continue lines with "\"
+mkdir-braces        PowerShell doesn't expand "{a,b}" in a path
+mkdir-several       PowerShell needs commas between several folders
+open                PowerShell has no "open" or "xdg-open" command
+realpath            PowerShell has no "realpath" or "readlink" command
+rm-force            PowerShell's "rm" doesn't understand "-rf" or "-f"
+set-variable        PowerShell reads "NAME=value" as the name of a command
+sudo                "sudo" is missing or turned off on most Windows PCs
+tilde-path          Programs on Windows get "~/" as it is, and most can't read it
+touch               PowerShell has no "touch" command
+trailing-ampersand  "&" at the end of a command doesn't work in Windows PowerShell 5.1
+wildcard            PowerShell passes "*" on to a program instead of a list of files
+```
+
+These names are the ones to use in an ignore comment.
+
 ### Read the results in a script
 
 ```shell
@@ -117,6 +154,7 @@ that changed.
 | `echo-to-file` | `echo "PORT=3000" > .env` | `Set-Content .env "PORT=3000"` |
 | `export` | `export KEY=abc` | `$env:KEY = "abc"` |
 | `git-brace` | `git stash pop stash@{0}` | `git stash pop "stash@{0}"` |
+| `inline-code-quotes` | `python -c 'print("hi")'` | `python -c "print('hi')"` |
 | `inline-variable` | `PORT=3000 npm start` | `$env:PORT = "3000"`, then `npm start` |
 | `input-redirect` | `mysql app < schema.sql` | `Get-Content schema.sql \| mysql app` |
 | `json-quotes` | `curl.exe -d '{"a":1}' localhost` | `curl.exe -d '{\"a\":1}' localhost` |
@@ -145,7 +183,8 @@ problems are the same.
 - **Linux and macOS package managers**, such as `apt` and `brew`.
 - **Code that isn't a shell example**, and ordinary sentences.
 
-To hide a report, put a comment right before the code block. Readers won't see it:
+To hide a report, put a comment right before the code block. Readers won't see it.
+The names come from `winreadme --list-rules`:
 
 ```markdown
 <!-- winreadme: ignore -->

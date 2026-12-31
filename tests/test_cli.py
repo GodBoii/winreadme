@@ -3,6 +3,7 @@
 import codecs
 import io
 import json
+from pathlib import Path
 
 import pytest
 
@@ -103,6 +104,24 @@ def test_searches_folders_but_not_dependencies(tmp_path, capsys):
     write(tmp_path, "notes.txt", "```bash\ntouch c\n```\n")
     assert main([str(tmp_path)]) == 1
     assert "Found 1 problem in 1 file." in capsys.readouterr().out
+
+
+def test_deduplicates_documents_and_preserves_order(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    first = "docs/first.md"
+    second = "docs/second.md"
+    write(tmp_path, first, "```bash\ntouch first\n```\n")
+    write(tmp_path, second, "```bash\ntouch second\n```\n")
+
+    assert main([second, "docs", first]) == 1
+
+    output = capsys.readouterr().out
+    first_display = str(Path(first))
+    second_display = str(Path(second))
+    assert output.count(f"{first_display}:2  ") == 1
+    assert output.count(f"{second_display}:2  ") == 1
+    assert output.index(f"{second_display}:2") < output.index(f"{first_display}:2")
+    assert "Found 2 problems in 2 files." in output
 
 
 def test_checks_github_but_skips_other_hidden_folders(tmp_path, capsys):
