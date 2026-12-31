@@ -83,6 +83,31 @@ def test_skips_unix_sections(label):
     assert count(f"{label}\n\n{EXPORT}") == 0
 
 
+@pytest.mark.parametrize(
+    "label",
+    [
+        "If you're not on Windows, run:",
+        "## Non-Windows",
+        "On every system except Windows:",
+        "This doesn't work on Windows:",
+        "This doesn’t work on Windows:",
+        "This does not work on Windows:",
+    ],
+)
+def test_windows_exclusion_skips_only_its_own_block(label):
+    text = f"{EXPORT}\n{label}\n\n```bash\ntouch a.txt\n```\n"
+    assert [f.rule_id for f in check_text(text)] == ["export"]
+
+
+def test_windows_exclusion_is_not_an_inline_alternative():
+    assert count(f"{EXPORT}\n`export` doesn't work on Windows.\n") == 1
+
+
+def test_windows_alternative_after_an_exclusion_still_counts():
+    note = "This doesn't work on Windows. Use PowerShell: `$env:KEY = 'abc'`."
+    assert count(f"{EXPORT}\n{note}\n") == 0
+
+
 @pytest.mark.parametrize("label", ["## Install", "On Linux, macOS and Windows:", "## Windows"])
 def test_checks_sections_that_include_windows(label):
     assert count(f"{label}\n\n{EXPORT}") == 1
