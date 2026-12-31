@@ -44,6 +44,20 @@ def _scan(text: str) -> Iterator[Tuple[int, bool]]:
         yield len(text), False  # marks a quote that was never closed
 
 
+def find_background_ampersand(text: str) -> int:
+    """Find the first background &, or return -1 for quotes, redirections, && and |&."""
+    for i, plain in _scan(text):
+        if not plain or text[i] != "&":
+            continue
+        prev = text[i - 1] if i else ""
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        if prev in ("&", ">", "<", "|") or nxt in ("&", ">"):
+            continue
+        if text[:i].strip():
+            return i
+    return -1
+
+
 def _has_open_quote(text: str) -> bool:
     return any(i == len(text) for i, _ in _scan(text))
 
@@ -119,7 +133,13 @@ class Command:
     @property
     def segments(self) -> List[str]:
         """The separate commands in "a && b" or "a | b"."""
-        return [segment for segment in split_operators(self.text)[0] if segment]
+        segments, operators = split_operators(self.text)
+        if set(operators) == {"&&"} and segments[-1].endswith("&"):
+            last = segments[-1]
+            # The final & backgrounds the chain, and is not an argument of its last command.
+            if find_background_ampersand(last) == len(last) - 1:
+                segments[-1] = last[:-1].rstrip()
+        return [segment for segment in segments if segment]
 
     @property
     def operators(self) -> List[str]:
