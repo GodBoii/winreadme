@@ -76,6 +76,7 @@ dev-null            Windows PowerShell treats /dev/null as a file path
 echo-to-file        Windows PowerShell saves "echo ... >" as UTF-16, which many programs can't read
 export              "export" doesn't work in PowerShell
 git-brace           PowerShell changes an unquoted name such as "stash@{0}"
+if-block            PowerShell doesn't understand "if [ ... ]; then"
 inline-code-quotes  PowerShell 5.1 removes the double quotes from python -c and node -e code
 inline-variable     PowerShell can't set a variable in front of a command
 input-redirect      "<" doesn't read a file in Windows PowerShell 5.1
@@ -84,6 +85,7 @@ line-continuation   PowerShell doesn't continue lines with "\"
 mkdir-braces        PowerShell doesn't expand "{a,b}" in a path
 mkdir-several       PowerShell needs commas between several folders
 open                PowerShell has no "open" or "xdg-open" command
+or-operator         "||" doesn't work in Windows PowerShell 5.1
 pwd-volume          PowerShell needs quotes and braces around the current folder here
 realpath            PowerShell has no "realpath" or "readlink" command
 rm-force            PowerShell's "rm" doesn't understand "-rf" or "-f"
