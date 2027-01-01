@@ -189,6 +189,35 @@ def test_skips_linux_package_managers():
     assert findings("brew install git && brew upgrade") == []
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "sudo -E apt-get install git",
+        "sudo -u root apt-get update",
+        "sudo --user root -- apt-get update",
+        "DEBIAN_FRONTEND=noninteractive apt-get install -y git",
+        "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git",
+        "npm ci && sudo -E apt-get install git",
+    ],
+)
+def test_skips_linux_package_managers_after_options_and_variables(command):
+    assert findings(command) == []
+
+
+@pytest.mark.parametrize(
+    "command, rule_id",
+    [
+        ("PORT=3000 npm start", "inline-variable"),
+        ("sudo npm install -g app", "sudo"),
+        ("sudo -E npm install -g app", "sudo"),
+        ("sudo -u snap npm start", "sudo"),
+        ("PORT=3000 npm run apt-get", "inline-variable"),
+    ],
+)
+def test_checks_other_commands_after_options_and_variables(command, rule_id):
+    assert [finding.rule_id for finding in findings(command)] == [rule_id]
+
+
 def test_ignore_comment():
     assert count(f"<!-- winreadme: ignore -->\n{EXPORT}") == 0
     assert count(f"<!-- winreadme: ignore export -->\n{EXPORT}") == 0
