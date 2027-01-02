@@ -59,6 +59,7 @@ def run(command, folder):
         ("inline-variable", "KEY=abc cmd /c echo hello", "$env:KEY", "hello\nabc"),
         ("if-block", "if [ -f old.txt ]; then echo yes; fi", "", "yes"),
         ("and-operator", "echo one && echo two", "", "one\ntwo"),
+        ("and-operator", "echo one && echo two &", "", "one\ntwo"),
         ("or-operator", "cmd /c exit 1 || echo fallback", "", "fallback"),
         ("rm-force", "rm -rf old1 old2", "Test-Path old1, old2", "False\nFalse"),
         ("rm-force", "rm -rf {old1,old2}", "Test-Path old1, old2", "False\nFalse"),
