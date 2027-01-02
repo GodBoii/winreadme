@@ -57,6 +57,7 @@ def run(command, folder):
         ("export", 'export URL="$KEY:80"', "$env:URL", ":80"),
         ("set-variable", "KEY=abc", "$env:KEY", "abc"),
         ("inline-variable", "KEY=abc cmd /c echo hello", "$env:KEY", "hello\nabc"),
+        ("inline-variable", "STAMP=ready echo hello 2>/dev/null", "$env:STAMP", "hello\nready"),
         ("if-block", "if [ -f old.txt ]; then echo yes; fi", "", "yes"),
         ("and-operator", "echo one && echo two", "", "one\ntwo"),
         ("and-operator", "echo one && echo two &", "", "one\ntwo"),
