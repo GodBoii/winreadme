@@ -65,16 +65,29 @@ def test_json_report(tmp_path, capsys):
     ]
 
 
-def test_unknown_ignore_warns_on_comment_line_without_changing_json(tmp_path, capsys):
+@pytest.mark.parametrize(
+    "intro, comment_line",
+    [
+        ("# Setup", 2),
+        ("# App\n- Tested on Linux\n---", 4),
+        ("# App\n> Tested on Linux\n---", 4),
+    ],
+    ids=["plain", "list-divider", "quote-divider"],
+)
+def test_unknown_ignore_warns_on_comment_line_without_changing_json(
+    tmp_path, capsys, intro, comment_line
+):
     path = write(tmp_path, "README.md", (
-        "# Setup\n<!-- winreadme: ignore tuch, export -->\n\n"
+        f"{intro}\n<!-- winreadme: ignore tuch, export -->\n\n"
         "```sh\nexport X=1\ntouch a.txt\n```\n"
     ))
     assert main(["--format", "json", str(path)]) == 1
     output = capsys.readouterr()
-    assert output.err.splitlines() == [f"{path}:2: unknown rule 'tuch' in winreadme: ignore"]
+    assert output.err.splitlines() == [
+        f"{path}:{comment_line}: unknown rule 'tuch' in winreadme: ignore"
+    ]
     (finding,) = json.loads(output.out)
-    assert (finding["rule_id"], finding["line"]) == ("touch", 6)
+    assert (finding["rule_id"], finding["line"]) == ("touch", comment_line + 4)
 
 
 def test_unknown_ignore_in_stdin_is_only_a_warning(monkeypatch, capsys):

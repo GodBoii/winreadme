@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from typing import Callable, Iterable, List
 
-from ..shell import Command
+from ..shell import Command, replace_commands
 
 
 @dataclass(frozen=True)
@@ -40,3 +40,19 @@ def load_rules() -> List[Rule]:
         if rule is not None:
             rules.append(rule)
     return sorted(rules, key=lambda rule: rule.id)
+
+
+def fix_inner_command(text, line, outer_rule):
+    """Apply the other segment rules to the command after a prefix."""
+    notes = []
+    for rule in load_rules():
+        if rule.id == outer_rule.id or rule.whole_command:
+            continue
+        for match in rule.check(Command(text=text, line=line)):
+            if match.found == text and not match.suggestion:
+                text = ""  # the advice covers the whole command, even after a pipe was added
+            else:
+                text = replace_commands(text, {match.found: match.suggestion})
+            if match.note:
+                notes.append(match.note)
+    return text, notes

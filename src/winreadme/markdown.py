@@ -8,6 +8,8 @@ from typing import Dict, List, Optional, Tuple
 _FENCE = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})\s*(.*)$")
 _HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 _SETEXT = re.compile(r"^ {0,3}(=+|-+)\s*$")
+_DIVIDER = re.compile(r"^ {0,3}([-*_])(?:\s*\1){2,}\s*$")
+_LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 _IGNORE = re.compile(
     r"(?:<!--\s*winreadme:\s*ignore\b([\w\s,-]*?)\s*-->"
     r"|\{\s*/\*\s*winreadme:\s*ignore\b([\w\s,-]*?)\s*\*/\s*\})",
@@ -104,8 +106,10 @@ def parse_blocks(
     """Read blocks; optionally collect ignore rule names by source line."""
     blocks: List[Block] = []
     headings: List[Tuple[int, int, str]] = []  # (level, line number, title)
-    prose: List[str] = []; last_prose_number = 0  # text lines since the last heading or block
-    last_ignore: Optional[frozenset] = None  # ignore directive on the last prose line
+    prose: List[str] = []  # text lines since the last heading or block
+    last_prose_number = 0
+    in_list = prose_quoted = False  # where the paragraph being read began
+    last_ignore: Optional[Tuple[int, frozenset]] = None  # directive line and rule names
     block: Optional[Block] = None  # the block being read
     fence = ""
     quoted_block = False  # True when the open block started inside a quote
@@ -143,11 +147,12 @@ def parse_blocks(
         if opening and (opening.group(1)[0] == "`" and "`" in opening.group(2)):
             opening = None
         if opening or _PRE.match(line):
-            ignored = last_ignore if prose else None
-            if ignored is not None:
+            ignored = None
+            if prose and last_ignore is not None:
+                ignore_line, ignored = last_ignore
                 prose.pop()
                 if ignore_comments is not None:
-                    ignore_comments[last_prose_number] = ignored
+                    ignore_comments[ignore_line] = ignored
             block = Block(
                 language=_language(opening.group(2)) if opening else "",
                 headings=tuple((at, title) for _, at, title in headings),
@@ -164,28 +169,44 @@ def parse_blocks(
                 waiting, block = block, None
             continue
 
-        heading = _HEADING.match(line); setext = _SETEXT.match(line) if prose and last_prose_number == number - 1 else None
-        if setext: level = 1 if setext.group(1).startswith('=') else 2; headings = [h for h in headings if h[0] < level]; headings.append((level, number - 1, prose[-1])); prose, waiting = [], None       
+        goes_on = bool(prose) and last_prose_number == number - 1
+        heading = _HEADING.match(line)
+        setext = _SETEXT.match(line)
+        if setext and goes_on and not in_list and quoted == prose_quoted:
+            level = 1 if setext.group(1).startswith("=") else 2
+            headings = [h for h in headings if h[0] < level]
+            headings.append((level, number - 1, prose[-1]))
+            prose, waiting = [], None
         elif heading:
             level = len(heading.group(1))
             headings = [h for h in headings if h[0] < level]
             headings.append((level, number, heading.group(2)))
             prose, waiting = [], None
+            in_list = False
         elif line.strip():
+            divider = _DIVIDER.match(line)
+            if divider:
+                in_list = False
+            elif _LIST_ITEM.match(line):
+                in_list, prose_quoted = True, quoted
+            elif not goes_on:
+                # An indented paragraph after a list item still belongs to it.
+                in_list, prose_quoted = in_list and line[:2].isspace(), quoted
             stripped = line.strip()
             prose.append(stripped)
-            last_prose_number = number
+            last_prose_number = 0 if divider else number
             last_ignore = None
             directive = _IGNORE.search(stripped)
             if directive:
                 names = directive.group(1) or directive.group(2) or ""
-                last_ignore = frozenset(re.findall(r"[\w-]+", names))
+                rule_ids = frozenset(re.findall(r"[\w-]+", names))
+                last_ignore = (number, rule_ids)
                 # A standalone directive can be checked even without a following block.
                 # Don't warn about inline prose examples unless they apply to a block.
                 if ignore_comments is not None and directive.group() == stripped:
-                    ignore_comments[number] = last_ignore
+                    ignore_comments[number] = rule_ids
             if waiting is not None:
-                waiting.follow_up = line.strip()
+                waiting.follow_up = stripped
                 waiting = None
 
     return blocks

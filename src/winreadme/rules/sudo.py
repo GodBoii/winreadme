@@ -1,25 +1,9 @@
 """sudo command"""
 
-from ..shell import Command, replace_commands, split_words
-from . import Match, Rule, load_rules
+from ..shell import split_words
+from . import Match, Rule, fix_inner_command
 
 NOTE = 'Open PowerShell with "Run as administrator" first'
-
-
-def _fix(text, line):
-    """Let the other rules fix the command behind sudo, and collect their advice."""
-    notes = [NOTE]
-    for rule in load_rules():
-        if rule.id == RULE.id or rule.whole_command:
-            continue
-        for match in rule.check(Command(text=text, line=line)):
-            if match.found == text and not match.suggestion:
-                text = ""  # the advice is for all of it, also when it has a pipe by now
-            else:
-                text = replace_commands(text, {match.found: match.suggestion})
-            if match.note:
-                notes.append(match.note)
-    return text, "\n".join(notes)
 
 
 def check(command):
@@ -31,8 +15,8 @@ def check(command):
         if words[1].startswith("-"):
             yield Match(segment, note=NOTE)
             continue
-        suggestion, note = _fix(" ".join(words[1:]), command.line)
-        yield Match(segment, suggestion, note)
+        suggestion, notes = fix_inner_command(" ".join(words[1:]), command.line, RULE)
+        yield Match(segment, suggestion, "\n".join([NOTE, *notes]))
 
 
 RULE = Rule("sudo", '"sudo" is missing or turned off on most Windows PCs', check)
