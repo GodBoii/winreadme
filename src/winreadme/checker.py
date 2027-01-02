@@ -31,6 +31,13 @@ UNIX_ONLY_COMMANDS = {
     "systemctl", "yum", "zypper",
 }  # fmt: skip
 
+# The word after these options of sudo is a value, as in "sudo -u root apt-get update".
+SUDO_OPTIONS_WITH_VALUE = {
+    "-C", "-D", "-g", "-h", "-p", "-R", "-r", "-T", "-t", "-U", "-u",
+    "--chdir", "--chroot", "--close-from", "--command-timeout", "--group", "--host",
+    "--other-user", "--prompt", "--role", "--type", "--user",
+}  # fmt: skip
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -207,7 +214,21 @@ def _has_windows_version(block: Block, blocks: List[Block]) -> bool:
 
 def _uses_unix_only_command(command: Command) -> bool:
     for segment in command.segments:
-        words = [word for word in split_words(segment) if word != "sudo"]
-        if words and words[0] in UNIX_ONLY_COMMANDS:
+        if _program(split_words(segment)) in UNIX_ONLY_COMMANDS:
             return True
     return False
+
+
+def _program(words: List[str]) -> str:
+    """Find "apt-get" in "sudo -E NAME=value apt-get update"."""
+    rest = iter(words)
+    after_sudo = False
+    for word in rest:
+        if word == "sudo":
+            after_sudo = True
+        elif after_sudo and word.startswith("-"):
+            if word in SUDO_OPTIONS_WITH_VALUE:
+                next(rest, None)
+        elif not read_assignment(word):
+            return word
+    return ""
